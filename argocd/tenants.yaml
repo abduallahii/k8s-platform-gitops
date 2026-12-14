@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/YOUR_ORG/k8s-platform-gitops.git
+        revision: main
+        files:
+          - path: tenants/*.yaml
+  template:
+    metadata:
+      name: "tenant-{{ .name }}"
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/YOUR_ORG/k8s-platform-gitops.git
+        targetRevision: main
+        path: charts/tenant
+        helm:
+          valueFiles:
+            - "../../{{ .path.path }}/{{ .path.filename }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .name }}"
+      syncPolicy:
+        automated: {prune: true, selfHeal: true}

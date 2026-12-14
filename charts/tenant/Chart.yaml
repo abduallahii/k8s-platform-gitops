@@ -1,0 +1,4 @@
+apiVersion: v2
+name: tenant
+description: Isolated namespace for one team
+version: 0.1.0
